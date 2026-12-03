@@ -12,7 +12,7 @@ souhaite » — une promesse que l'application ne tient pas.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-03)
 
 - [ ] Un employé connecté trouve, sur son profil, un moyen de changer son
       mot de passe, et le changement réussit.

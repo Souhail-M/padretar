@@ -13,7 +13,7 @@ import { minutesSince, useNow } from "@/lib/useNow";
 export function Home() {
   const [scanning, setScanning] = useState(false);
   const status = useQuery(api.badges.myStatus);
-  const days = useQuery(api.badges.mine);
+  const days = useQuery(api.badges.mine)?.days;
 
   // The server cannot tick: a Convex query re-runs on data change, not on the
   // clock. The elapsed time is derived here so it keeps counting.

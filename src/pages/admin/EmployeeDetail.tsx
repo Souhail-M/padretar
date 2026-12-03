@@ -28,11 +28,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatMinutes, monthLabel, todayKey, weekLabel } from "@/lib/format";
+import { PeriodTotals } from "@/components/PeriodTotals";
+import { formatMinutes, monthLabel, todayKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-/** How many periods are worth showing; further back is history, not payroll. */
-const PERIODS_SHOWN = 8;
 
 export function EmployeeDetail() {
   const { id } = useParams();
@@ -49,10 +47,6 @@ export function EmployeeDetail() {
   const [draft, setDraft] = useState<{ nom: string; poste: string } | null>(null);
   const nom = draft?.nom ?? employee?.nom ?? "";
   const poste = draft?.poste ?? employee?.poste ?? "";
-
-  const [scale, setScale] = useState<"week" | "month">("week");
-  const periods = (scale === "week" ? timesheet?.weeks : timesheet?.months) ?? [];
-  const shown = periods.slice(0, PERIODS_SHOWN);
 
   const [newPassword, setNewPassword] = useState("");
   const [resetting, setResetting] = useState(false);
@@ -232,62 +226,9 @@ export function EmployeeDetail() {
         </section>
       </div>
 
-      <section className="space-y-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h2 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            Totaux
-          </h2>
-          <div className="flex gap-1">
-            <Button
-              size="sm"
-              variant={scale === "week" ? "default" : "ghost"}
-              onClick={() => setScale("week")}
-            >
-              Semaine
-            </Button>
-            <Button
-              size="sm"
-              variant={scale === "month" ? "default" : "ghost"}
-              onClick={() => setScale("month")}
-            >
-              Mois
-            </Button>
-          </div>
-        </div>
+      <PeriodTotals weeks={timesheet?.weeks} months={timesheet?.months}>
         <ExportExcelButtons userId={userId} />
-
-        {timesheet === undefined ? null : shown.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun pointage.</p>
-        ) : (
-          <>
-            <div className="rounded-xl border bg-card">
-              <ul className="divide-y divide-border/50">
-                {shown.map((period) => (
-                  <li
-                    key={period.key}
-                    className="flex items-baseline justify-between gap-4 px-4 py-2.5"
-                  >
-                    <span className="text-sm capitalize text-muted-foreground">
-                      {scale === "week"
-                        ? weekLabel(period.key)
-                        : monthLabel(period.key)}
-                    </span>
-                    <span className="tnum shrink-0 text-sm">
-                      {formatMinutes(period.minutes)}
-                      {period.incomplete && <span className="text-exit"> *</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {shown.some((period) => period.incomplete) && (
-              <p className="text-xs text-muted-foreground">
-                * contient une journée sans sortie : le total est sous-évalué.
-              </p>
-            )}
-          </>
-        )}
-      </section>
+      </PeriodTotals>
 
       <section className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">

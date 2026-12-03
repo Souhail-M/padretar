@@ -209,6 +209,51 @@ describe("account creation", () => {
   });
 });
 
+describe("changing one's own password", () => {
+  /** The responsable, signed in on a real session — changeMine keeps the
+   *  caller's session alive, so it must be one that exists. */
+  async function signedInAdmin() {
+    const shop = await shopWithAdmin();
+    const sessions = await shop.t.run(async (ctx) => ctx.db.query("authSessions").collect());
+    return { ...shop, as: shop.t.withIdentity({ subject: `${shop.adminId}|${sessions[0]._id}` }) };
+  }
+
+  test("the right current password swaps it: the old one stops working", async () => {
+    const { t, as } = await signedInAdmin();
+    await as.action(api.password.changeMine, {
+      current: "motdepasse",
+      next: "nouveaupass",
+    });
+
+    await expect(
+      signIn(t, { email: "patron@example.com", password: "motdepasse" }),
+    ).rejects.toThrow();
+    await signIn(t, { email: "patron@example.com", password: "nouveaupass" });
+  });
+
+  test("a wrong current password changes nothing", async () => {
+    const { t, as } = await signedInAdmin();
+    await expect(
+      as.action(api.password.changeMine, { current: "pasbon123", next: "nouveaupass" }),
+    ).rejects.toThrow(/actuel incorrect/);
+    await signIn(t, { email: "patron@example.com", password: "motdepasse" });
+  });
+
+  test("a new password under 8 characters is refused with the reason", async () => {
+    const { as } = await signedInAdmin();
+    await expect(
+      as.action(api.password.changeMine, { current: "motdepasse", next: "court" }),
+    ).rejects.toThrow(/8 caractères/);
+  });
+
+  test("a visitor who is not signed in cannot change anything", async () => {
+    const { t } = await signedInAdmin();
+    await expect(
+      t.action(api.password.changeMine, { current: "motdepasse", next: "nouveaupass" }),
+    ).rejects.toThrow(/Non authentifié/);
+  });
+});
+
 describe("admin validation", () => {
   /** The responsable, plus one employee waiting on them. */
   async function shopWithPending() {
@@ -278,7 +323,7 @@ describe("admin validation", () => {
 
     // And re-enabling gives the access back.
     await admin.mutation(api.employees.setStatus, { userId, status: "active" });
-    expect(await employee.query(api.badges.mine, {})).toHaveLength(1);
+    expect((await employee.query(api.badges.mine, {})).days).toHaveLength(1);
   });
 
   test("MAX_EMPLOYEES refuses to approve past the plan's cap", async () => {

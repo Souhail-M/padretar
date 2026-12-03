@@ -1,12 +1,14 @@
 import { v } from "convex/values";
 import {
+  getAuthSessionId,
   invalidateSessions,
   modifyAccountCredentials,
+  retrieveAccount,
 } from "@convex-dev/auth/server";
 import { action, internalAction, internalQuery } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { DataModel } from "./_generated/dataModel";
-import { requireAdmin, requireTarget } from "./lib/auth";
+import { requireActive, requireAdmin, requireTarget } from "./lib/auth";
 
 /**
  * Forgotten passwords.
@@ -66,6 +68,60 @@ export const resetForEmployee = action({
     // meant to take back. An admin resetting their own password is signed out
     // here as well, which is correct — they sign back in with the new one.
     await invalidateSessions<DataModel>(ctx, { userId });
+    return null;
+  },
+});
+
+/** The signed-in user's own id and login email, for changeMine. */
+export const myAccount = internalQuery({
+  args: {},
+  returns: v.object({ userId: v.id("users"), email: v.string() }),
+  handler: async (ctx) => {
+    const user = await requireActive(ctx);
+    if (!user.email) throw new Error("Utilisateur introuvable");
+    return { userId: user._id, email: user.email };
+  },
+});
+
+/**
+ * Change one's own password — the follow-up to an in-person reset, so the
+ * password the responsable read out loud stops working.
+ *
+ * The current password is checked first: a phone left unlocked must not be
+ * enough to lock its owner out. Every other session is closed, this one is
+ * kept, so whoever saw the old password is out and the employee is not.
+ */
+export const changeMine = action({
+  args: { current: v.string(), next: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { current, next }) => {
+    checkPassword(next);
+    const { userId, email } = await ctx.runQuery(internal.password.myAccount, {});
+
+    try {
+      await retrieveAccount<DataModel>(ctx, {
+        provider: "password",
+        account: { id: email, secret: current },
+      });
+    } catch (error) {
+      // Convex Auth's own rate limit on failed checks applies here too.
+      throw new Error(
+        String(error).includes("TooManyFailedAttempts")
+          ? "Trop d'essais. Réessayez dans une heure."
+          : "Mot de passe actuel incorrect",
+      );
+    }
+
+    await modifyAccountCredentials<DataModel>(ctx, {
+      provider: "password",
+      account: { id: email, secret: next.trim() },
+    });
+
+    const sessionId = await getAuthSessionId(ctx);
+    await invalidateSessions<DataModel>(ctx, {
+      userId,
+      except: sessionId ? [sessionId] : [],
+    });
     return null;
   },
 });

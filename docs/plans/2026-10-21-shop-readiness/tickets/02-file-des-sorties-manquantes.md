@@ -12,7 +12,7 @@ d'ouvrir la fiche de chaque employé et de faire défiler son relevé.
 
 **Blocked by:** 01 — Le module du relevé
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-03)
 
 - [ ] Le tableau de bord du responsable affiche une section « à corriger »
       qui ne liste que les journées ayant un pointage d'entrée sans sortie

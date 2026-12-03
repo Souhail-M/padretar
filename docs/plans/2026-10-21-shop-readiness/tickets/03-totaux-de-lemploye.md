@@ -12,7 +12,7 @@ serveur calcule déjà pour le responsable. Le README promet que l'employé
 
 **Blocked by:** 01 — Le module du relevé
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-03)
 
 - [ ] L'écran d'accueil de l'employé affiche ses heures de la semaine en
       cours et du mois en cours, et permet de basculer entre les deux.

@@ -264,17 +264,25 @@ function summarize(days: Day[]): { weeks: Period[]; months: Period[] } {
   return { weeks: roll(mondayOf), months: roll((date) => date.slice(0, 7)) };
 }
 
-/** The signed-in employee's own punch history, newest day first. */
+/** One person's punch history, newest day first, plus weekly and monthly
+ *  totals. The employee and the admin read the same thing, so the two screens
+ *  can never disagree on a total. */
+async function timesheetOf(ctx: QueryCtx, userId: Id<"users">) {
+  const punches = await ctx.db
+    .query("badges")
+    .withIndex("by_user_at", (q) => q.eq("userId", userId))
+    .order("desc")
+    .take(HISTORY_LIMIT);
+  const days = groupByDay(punches);
+  return { days, ...summarize(days) };
+}
+
+/** The signed-in employee's own timesheet — to check their pay. */
 export const mine = query({
   args: {},
   handler: async (ctx) => {
     const user = await requireActive(ctx);
-    const punches = await ctx.db
-      .query("badges")
-      .withIndex("by_user_at", (q) => q.eq("userId", user._id))
-      .order("desc")
-      .take(HISTORY_LIMIT);
-    return groupByDay(punches);
+    return await timesheetOf(ctx, user._id);
   },
 });
 
@@ -287,17 +295,52 @@ export const forEmployee = query({
   handler: async (ctx, { userId }) => {
     const admin = await requireAdmin(ctx);
     await requireTarget(ctx, admin, userId);
-    const punches = await ctx.db
-      .query("badges")
-      .withIndex("by_user_at", (q) => q.eq("userId", userId))
-      .order("desc")
-      .take(HISTORY_LIMIT);
-    const days = groupByDay(punches);
-    return { days, ...summarize(days) };
+    return await timesheetOf(ctx, userId);
   },
 });
 
-/** Who is clocked in right now. Admin only — drives the dashboard. */
+/** How far back the "à corriger" queue looks: this month and last, which is
+ *  what payroll still depends on. */
+const MISSING_EXIT_WINDOW_DAYS = 62;
+
+/**
+ * Every day, across the whole shop, that has an entry with no exit — the
+ * payroll work queue. Oldest first: what blocks pay goes on top.
+ *
+ * Today is left out on purpose: an open entry today is someone still at work,
+ * not a mistake. A day with no punch at all is not here either — it never
+ * existed. Admin only.
+ */
+export const missingExits = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+    const now = Date.now();
+    const today = dayKey(now);
+    // ponytail: a fixed window bounds the read to ~2 months × headcount; an
+    // older incomplete day drops off the queue (still flagged in the fiche
+    // and the export). Index on (incomplete) if that ever matters.
+    const since = now - MISSING_EXIT_WINDOW_DAYS * 24 * 3600 * 1000;
+
+    const users = (await ctx.db.query("users").collect()).filter(
+      (u) => u.status !== "pending" && !isHidden(u),
+    );
+    const rows: { userId: Id<"users">; nom: string; date: string }[] = [];
+    for (const u of users) {
+      const punches = await ctx.db
+        .query("badges")
+        .withIndex("by_user_at", (q) => q.eq("userId", u._id).gte("at", since))
+        .collect();
+      for (const day of groupByDay(punches)) {
+        if (day.incomplete && day.date !== today) {
+          rows.push({ userId: u._id, nom: u.nom ?? u.email ?? "—", date: day.date });
+        }
+      }
+    }
+    return rows.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
+  },
+});
+
 /**
  * Who is clocked in right now, for the admin dashboard.
  *

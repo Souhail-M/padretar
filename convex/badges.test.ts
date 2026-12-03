@@ -86,7 +86,7 @@ describe("punch", () => {
     expect(await as.mutation(api.badges.punch, { code })).toBe("in");
     expect(await as.mutation(api.badges.punch, { code })).toBe("in");
 
-    const days = await as.query(api.badges.mine, {});
+    const { days } = await as.query(api.badges.mine, {});
     expect(days[0].punches).toHaveLength(1);
     expect(days[0].incomplete).toBe(true); // still inside, no exit invented
   });
@@ -100,7 +100,7 @@ describe("punch", () => {
     ]);
     expect(results).toEqual(["in", "in"]);
 
-    const days = await as.query(api.badges.mine, {});
+    const { days } = await as.query(api.badges.mine, {});
     expect(days[0].punches).toHaveLength(1);
   });
 
@@ -125,7 +125,7 @@ describe("punch", () => {
 
     expect(await as.mutation(api.badges.punch, { code })).toBe("in");
 
-    const days = await as.query(api.badges.mine, {});
+    const { days } = await as.query(api.badges.mine, {});
     expect(days.find((d) => d.incomplete)).toBeTruthy();
   });
 });
@@ -237,6 +237,18 @@ describe("weekly and monthly totals", () => {
     expect(days[0].minutes).toBe(450);
     expect(days[0].punches).toHaveLength(4);
     expect(weeks[0].minutes).toBe(450);
+  });
+
+  test("the employee reads the same totals as the admin", async () => {
+    const { admin, employee, userId } = await shopWithHistory([
+      { at: "2026-08-03T09:00:00+02:00", type: "in" },
+      { at: "2026-08-03T17:00:00+02:00", type: "out" },
+      { at: "2026-08-06T09:00:00+02:00", type: "in" }, // never clocked out
+    ]);
+
+    expect(await employee.query(api.badges.mine, {})).toEqual(
+      await admin.query(api.badges.forEmployee, { userId }),
+    );
   });
 
   test("an employee cannot read another employee's timesheet", async () => {
@@ -846,5 +858,41 @@ describe("day helpers", () => {
     expect(parisToUtc("2026-08-03", "09:00")).toBe(Date.parse("2026-08-03T07:00:00Z"));
     // Winter, UTC+1.
     expect(parisToUtc("2026-01-09", "09:00")).toBe(Date.parse("2026-01-09T08:00:00Z"));
+  });
+});
+
+describe("missing exits queue", () => {
+  const DAY = 24 * 3600 * 1000;
+  const ago = (days: number, hours = 0) =>
+    new Date(Date.now() - days * DAY - hours * 3600 * 1000).toISOString();
+
+  test("lists past days with an entry and no exit, oldest first", async () => {
+    const { admin, userId } = await shopWithHistory([
+      { at: ago(10), type: "in" }, // open, 10 days ago
+      { at: ago(3), type: "in" }, // open, 3 days ago
+      { at: ago(5, 8), type: "in" }, // complete day
+      { at: ago(5), type: "out" },
+    ]);
+
+    const rows = await admin.query(api.badges.missingExits, {});
+    expect(rows.map((r) => r.userId)).toEqual([userId, userId]);
+    expect(rows.map((r) => r.date)).toEqual([
+      dayKey(Date.parse(ago(10))),
+      dayKey(Date.parse(ago(3))),
+    ]);
+  });
+
+  test("today's open entry is someone at work, not a mistake", async () => {
+    const { admin } = await shopWithHistory([
+      { at: new Date().toISOString(), type: "in" },
+    ]);
+    expect(await admin.query(api.badges.missingExits, {})).toEqual([]);
+  });
+
+  test("an employee cannot read the queue", async () => {
+    const { employee } = await shopWithHistory([]);
+    await expect(employee.query(api.badges.missingExits, {})).rejects.toThrow(
+      /administrateurs/,
+    );
   });
 });

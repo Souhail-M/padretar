@@ -8,7 +8,7 @@ import { PunchRow } from "@/components/PunchRow";
 import { KioskPasswordCard } from "@/components/KioskPasswordCard";
 import { ExportExcelButtons } from "@/components/ExportExcelButtons";
 import { cn } from "@/lib/utils";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes, longDate, todayKey } from "@/lib/format";
 import { minutesSince, useNow } from "@/lib/useNow";
 
 /** One glanceable number, the vocabulary of a dashboard's top row. */
@@ -54,6 +54,7 @@ export function Dashboard() {
   const presence = useQuery(api.badges.whoIsIn);
   const employees = useQuery(api.employees.list);
   const activity = useQuery(api.badges.recentActivity, { limit: 60 });
+  const missing = useQuery(api.badges.missingExits);
 
   // Convex pushes these the instant someone punches; durations need their own
   // clock, since no data changes while time passes.
@@ -61,7 +62,9 @@ export function Dashboard() {
 
   const pending = employees?.filter((e) => e.status === "pending") ?? [];
   const activeCount = employees?.filter((e) => e.status === "active").length ?? 0;
-  const today = new Date().toISOString().slice(0, 10);
+  // Paris, like the date keys recentActivity sends (ADR 0003) — a UTC date
+  // here dropped the first hour or two after local midnight.
+  const today = todayKey();
   const insideCount = presence?.filter((r) => r.isIn).length ?? 0;
 
   // recentActivity comes back newest first; a timesheet reads forwards.
@@ -83,6 +86,40 @@ export function Dashboard() {
             <Link to="/admin/employes">Voir</Link>
           </Button>
         </div>
+      )}
+
+      {/* The payroll work queue. Absent when empty: no "all good" filler. */}
+      {missing && missing.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              À corriger
+            </h2>
+            <p className="tnum text-sm text-muted-foreground">
+              {missing.length === 1
+                ? "1 sortie manquante"
+                : `${missing.length} sorties manquantes`}
+            </p>
+          </div>
+          <div className="rounded-xl border bg-card">
+            <ul className="divide-y divide-border/50">
+              {missing.map((row) => (
+                <li key={`${row.userId}-${row.date}`}>
+                  <Link
+                    to={`/admin/employes/${row.userId}`}
+                    className="flex min-h-[44px] items-center justify-between gap-4 px-4 py-2.5 hover:bg-accent/40"
+                  >
+                    <span className="min-w-0 truncate text-sm">{row.nom}</span>
+                    <span className="flex shrink-0 items-center gap-2 text-sm capitalize text-muted-foreground">
+                      {longDate(row.date)}
+                      <ChevronRight className="size-4" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
