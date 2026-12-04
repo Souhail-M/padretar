@@ -105,15 +105,13 @@ export const setStatus = mutation({
 /**
  * Delete an account outright — a duplicate sign-up, a typo, a test account.
  *
- * Narrow on purpose, mirroring the "disabled, never erased" rule on
- * setStatus: an account is deletable only when there is no work record to
- * preserve. Anything with a punch in the books is refused with the way out
- * spelled out (disable it), so payroll history can never vanish through
- * this mutation. Pending accounts never punched, so they always qualify.
+ * An account without punches (a pending sign-up, a typo) goes in one step.
+ * An account with punches must be disabled first: deleting it then erases
+ * its punches too, so the shop decides twice before a record of work
+ * vanishes (ADR 0004). The fiche asks for the name to be typed as well.
  *
  * The cleanup mirrors convex/superadmin.ts scoped to one user: their
- * punches (there are none by the guard above, but belt and suspenders),
- * sessions, refresh tokens, auth accounts and their verification codes go
+ * punches, sessions, refresh tokens, auth accounts and their verification codes go
  * with the user row. Their lingering session then finds no user and dies.
  */
 export const remove = mutation({
@@ -143,17 +141,15 @@ export const remove = mutation({
       }
     }
 
+    // A record of work goes only in two deliberate steps (ADR 0004): the
+    // account is disabled first, then deleted with its punches.
     const punch = await ctx.db
       .query("badges")
       .withIndex("by_user_at", (q) => q.eq("userId", userId))
       .first();
-    if (punch) {
+    if (punch && target?.status !== "disabled") {
       throw new ConvexError(
-        target?.status === "disabled"
-          ? "Ce compte a des pointages : son relevé est conservé, il reste " +
-              "désactivé. Compte de test ? Supprimez d'abord ses pointages."
-          : "Ce compte a des pointages : désactivez-le plutôt que de le " +
-              "supprimer, son relevé doit être conservé",
+        "Ce compte a des pointages : désactivez-le d'abord, puis supprimez-le.",
       );
     }
 
@@ -182,6 +178,9 @@ export const remove = mutation({
       if (x.sessionId && deadSessions.has(x.sessionId)) await ctx.db.delete(x._id);
     }
 
+    // ponytail: one mutation deletes every punch; fine for a shop (~1k/year
+    // per person, bounded by RETENTION_MONTHS), batch it past Convex's
+    // per-mutation write limit if an account ever holds many thousands.
     for (const b of await ctx.db
       .query("badges")
       .withIndex("by_user_at", (q) => q.eq("userId", userId))

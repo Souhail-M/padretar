@@ -419,6 +419,41 @@ describe("admin validation", () => {
   });
 });
 
+describe("deleting an employee", () => {
+  async function shopWithWorker() {
+    const { t, as } = await shopWithAdmin();
+    const userId = await t.run(async (ctx) => {
+      const id = await ctx.db.insert("users", {
+        email: "employe@example.com",
+        nom: "Employé",
+        role: "employee",
+        status: "active",
+      });
+      await ctx.db.insert("badges", { userId: id, at: Date.now(), type: "in" });
+      return id;
+    });
+    return { t, admin: as, userId };
+  }
+
+  test("an active account with punches must be disabled first", async () => {
+    const { admin, userId } = await shopWithWorker();
+    await expect(admin.mutation(api.employees.remove, { userId })).rejects.toThrow(
+      /désactivez-le d'abord/,
+    );
+  });
+
+  test("once disabled, it goes with its punches", async () => {
+    const { t, admin, userId } = await shopWithWorker();
+    await admin.mutation(api.employees.setStatus, { userId, status: "disabled" });
+    await admin.mutation(api.employees.remove, { userId });
+
+    await t.run(async (ctx) => {
+      expect(await ctx.db.get(userId)).toBeNull();
+      expect(await ctx.db.query("badges").collect()).toHaveLength(0);
+    });
+  });
+});
+
 describe("superadmin", () => {
   test("reset keeps one account as a hidden superadmin who hands the shop a first admin", async () => {
     const { t, adminId } = await shopWithAdmin();

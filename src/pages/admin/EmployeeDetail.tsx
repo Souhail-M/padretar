@@ -54,6 +54,7 @@ export function EmployeeDetail() {
   const [editTarget, setEditTarget] = useState<EditPunchTarget | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [typedName, setTypedName] = useState("");
 
   // The whole history laid flat ran 400+ rows down the page; the reel is
   // read month by month anyway (payroll weeks live in the Totaux list above),
@@ -129,6 +130,8 @@ export function EmployeeDetail() {
   if (employee === null) {
     return <p className="text-sm text-muted-foreground">Employé introuvable.</p>;
   }
+  const hasPunches = (timesheet?.days.length ?? 0) > 0;
+  const displayName = employee.nom || employee.email || "";
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -357,33 +360,33 @@ export function EmployeeDetail() {
         )}
       </section>
 
-      {/* Deletion is offered only with nothing to preserve: an account that
-          punched keeps its timesheet, so it is disabled from the list
-          instead — the server enforces the same rule. */}
+      {/* An account with punches goes in two deliberate steps: disabled
+          first, then deleted with its punches after typing its name. The
+          server enforces the disabled step (employees.remove). */}
       <section className="space-y-2">
         <h2 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
           Supprimer
         </h2>
-        {timesheet === undefined ? null : timesheet.days.length > 0 ? (
+        {timesheet === undefined ? null : hasPunches &&
+          employee.status !== "disabled" ? (
           <p className="text-sm text-muted-foreground">
-            Ce compte a un relevé de pointages : il ne peut pas être supprimé,
-            le relevé reste une preuve pour la paie.{" "}
-            {employee.status === "disabled"
-              ? "Il est déjà désactivé : c'est son état final, il n'a plus aucun accès."
-              : "Pour retirer son accès, désactivez-le depuis la liste des employés."}{" "}
-            S'il s'agit d'un compte de test, supprimez d'abord ses pointages
-            (crayon ci-dessus) : la suppression du compte apparaîtra ensuite.
+            Ce compte a un relevé de pointages. Pour le supprimer,
+            désactivez-le d'abord depuis la liste des employés.
           </p>
         ) : (
           <div className="space-y-3 rounded-xl border bg-card p-4">
             <p className="text-sm text-muted-foreground">
-              Supprime définitivement ce compte et sa session. Irréversible —
-              mais il n'a aucun pointage, donc rien d'autre ne disparaît.
+              {hasPunches
+                ? `Supprime définitivement ce compte et ses ${timesheet.days.length} jours de pointages. Irréversible : exportez son relevé avant si la paie en a besoin.`
+                : "Supprime définitivement ce compte et sa session. Irréversible — mais il n'a aucun pointage, donc rien d'autre ne disparaît."}
             </p>
             <Button
               variant="outline"
               className="min-h-[44px] w-full sm:min-h-0 sm:w-auto"
-              onClick={() => setConfirmDelete(true)}
+              onClick={() => {
+                setTypedName("");
+                setConfirmDelete(true);
+              }}
             >
               <Trash2 />
               Supprimer ce compte
@@ -397,10 +400,23 @@ export function EmployeeDetail() {
           <DialogHeader>
             <DialogTitle>Supprimer ce compte ?</DialogTitle>
             <DialogDescription>
-              {employee.nom || employee.email} ne pourra plus se connecter.
-              Irréversible.
+              {displayName} ne pourra plus se connecter.
+              {hasPunches && " Tous ses pointages seront effacés."} Irréversible.
             </DialogDescription>
           </DialogHeader>
+          {hasPunches && (
+            <div className="space-y-2">
+              <Label htmlFor="confirm-name">
+                Tapez « {displayName} » pour confirmer
+              </Label>
+              <Input
+                id="confirm-name"
+                autoComplete="off"
+                value={typedName}
+                onChange={(event) => setTypedName(event.target.value)}
+              />
+            </div>
+          )}
           <DialogFooter>
             <Button
               variant="outline"
@@ -413,7 +429,7 @@ export function EmployeeDetail() {
             <Button
               variant="destructive"
               className="w-full"
-              disabled={deleting}
+              disabled={deleting || (hasPunches && typedName.trim() !== displayName)}
               onClick={() => void removeNow()}
             >
               {deleting ? "Suppression…" : "Supprimer définitivement"}
