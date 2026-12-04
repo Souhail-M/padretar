@@ -1,6 +1,6 @@
 # Un déploiement Convex par boutique
 
-Padretar n'a pas de table « boutique » et ne partage aucune donnée entre
+Tempo n'a pas de table « boutique » et ne partage aucune donnée entre
 clients : chaque boutique a son propre déploiement Convex, ses propres
 variables d'environnement et son propre forfait. Le prix, l'isolation des
 données et la suppression de la boutique sont alors des propriétés du

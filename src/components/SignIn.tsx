@@ -45,7 +45,7 @@ export function SignIn() {
     <div className="flex min-h-dvh flex-col items-center justify-center px-6 py-12">
       <Wordmark className="mb-2 text-2xl" />
       <p className="mb-10 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-        Padretar
+        Tempo
       </p>
 
       <form onSubmit={onSubmit} className="w-full max-w-xs space-y-4">

@@ -13,8 +13,8 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "Padretar Kiosk",
-        short_name: "Padretar",
+        name: "Tempo Kiosk",
+        short_name: "Tempo",
         display: "fullscreen",
         // Falls back to standalone on browsers that don't take fullscreen.
         display_override: ["fullscreen", "standalone"],

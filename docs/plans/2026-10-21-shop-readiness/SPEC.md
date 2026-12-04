@@ -1,4 +1,4 @@
-# Sprint 4 — Rendre Padretar livrable à une boutique
+# Sprint 4 — Rendre Tempo livrable à une boutique
 
 Spécification écrite le 21 octobre 2026, à partir de l'état de `main` au
 commit `f612719`. Vocabulaire : voir `GLOSSARY.md` à la racine. Décisions
@@ -6,12 +6,12 @@ structurantes : voir `docs/adr/`.
 
 ## Problem Statement
 
-Padretar fonctionne. Il est déployé, testé, et il calcule des heures justes.
+Tempo fonctionne. Il est déployé, testé, et il calcule des heures justes.
 Mais il n'est **pas livrable**.
 
 Pour une seule boutique, à qui l'on donne accès aujourd'hui, tout va bien.
 Pour une deuxième boutique, ou pour une boutique dont le personnel n'a pas
-d'email, Padretar ne sait pas faire.
+d'email, Tempo ne sait pas faire.
 
 Trois familles de problèmes, du plus grave au moins grave.
 
@@ -19,7 +19,7 @@ Trois familles de problèmes, du plus grave au moins grave.
 vingtaine d'étapes — variables Convex, clés JWT, `SITE_URL`, image Docker
 reconstruite avec le bon `VITE_CONVEX_URL`, ressource Coolify, domaine,
 certificat, variables du forfait — mais rien n'est scripté, rien n'est vérifié,
-et rien n'est dans l'application. Le responsable qui a développé Padretar
+et rien n'est dans l'application. Le responsable qui a développé Tempo
 connaît la marche ; celui qui reprend le projet, ou qui vend une deuxième
 boutique, ne l'a pas. C'est le frein le plus concret à la vente.
 

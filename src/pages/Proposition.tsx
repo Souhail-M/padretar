@@ -20,16 +20,16 @@ import "./proposition.css";
  * account, so it deliberately does not touch Convex or the session.
  *
  * Its imagery is the product itself. Every dark panel below marked data-ui is
- * a true-size fragment of Padretar, written with the app's own figures and
+ * a true-size fragment of Tempo, written with the app's own figures and
  * vocabulary — the same presence board, kiosk code, Telegram announcement and
  * Excel export the responsable sees after signing in.
  */
 
 const CONTACT_EMAIL = "bonjour@padretar.fr";
 const CONTACT_HREF = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-  "Mise en service Padretar",
+  "Mise en service Tempo",
 )}&body=${encodeURIComponent(
-  "Bonjour,\n\nNous tenons une boutique et souhaitons mettre Padretar en service.\n\nNombre d'employés :\nAdresse de la boutique :\n\nMerci,",
+  "Bonjour,\n\nNous tenons une boutique et souhaitons mettre Tempo en service.\n\nNombre d'employés :\nAdresse de la boutique :\n\nMerci,",
 )}`;
 
 const NAV = [
@@ -589,7 +589,7 @@ export function Proposition() {
       <header className="relative z-10">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-6 px-6 py-5 md:px-10 md:py-6">
           <a href="#top" className="wordmark text-base">
-            Padretar
+            Tempo
           </a>
 
           <nav
@@ -651,7 +651,7 @@ export function Proposition() {
                 className="rise mt-7 max-w-[52ch] text-[17px] leading-[1.55]"
                 style={{ animationDelay: "90ms" }}
               >
-                Un QR à l'écran, un scan sur le téléphone. Padretar enregistre
+                Un QR à l'écran, un scan sur le téléphone. Tempo enregistre
                 les entrées et les sorties, tient les totaux à jour et prévient
                 l'équipe sur Telegram. Sans badge, sans tableur, sans limite.
               </p>
@@ -971,7 +971,7 @@ export function Proposition() {
 
                 <Reveal delay={70}>
                   <p className="mt-6 font-serif text-[2rem] leading-tight">
-                    Padretar — Dar as Saada
+                    Tempo — Dar as Saada
                   </p>
                   <p className="mt-3 max-w-[26ch] text-[17px] leading-[1.55] text-[#525252]">
                     Une boutique, une équipe, un historique. Tout est compris.
@@ -1177,7 +1177,7 @@ export function Proposition() {
       <footer className="flex min-h-[70svh] flex-col justify-between px-6 py-12 md:px-10 md:py-16">
         <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-start justify-between gap-8">
           <a href="#top" className="wordmark text-base">
-            Padretar
+            Tempo
           </a>
           <div className="flex flex-wrap gap-x-10 gap-y-2 text-[14px] text-muted-foreground">
             <span>Pointage de boutique</span>

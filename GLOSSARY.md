@@ -1,4 +1,4 @@
-# Padretar
+# Tempo
 
 Le pointage d'un commerce de proximité : un employé enregistre ses entrées et
 ses sorties, un responsable suit la présence et prépare la paie.
@@ -10,7 +10,7 @@ exports et les tickets.
 ## Les gens
 
 **Boutique** :
-Le commerce qui utilise Padretar. C'est le client, et c'est aussi l'unité de
+Le commerce qui utilise Tempo. C'est le client, et c'est aussi l'unité de
 déploiement : une boutique, un déploiement, un forfait.
 _Avoid_ : magasin, commerce, enseigne
 
@@ -58,7 +58,7 @@ _Avoid_ : rôle, fonction, métier
 
 **Pointage** :
 Un enregistrement d'entrée ou de sortie. C'est la donnée la plus
-importante de Padretar.
+importante de Tempo.
 _Avoid_ : badge, passage, scan, ticket
 
 **Entrée** :

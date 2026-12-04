@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <!-- Black tile, echoes the app's pure-black canvas -->
   <rect width="64" height="64" rx="14" fill="#0a0a0a"/>
-  <!-- Moroccan pointed arch: Dar as Saada, white like the wordmark -->
-  <path
-    d="M22 49 V33 C22 24.5 26 19.5 32 16.5 C38 19.5 42 24.5 42 33 V49 H36.5 V36.5 C36.5 32 34.5 29.5 32 27.5 C29.5 29.5 27.5 32 27.5 36.5 V49 Z"
-    fill="#f5f0e6"
-  />
+  <!-- Tempo: a clock dial, white like the wordmark -->
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#f5f0e6" stroke-width="4"/>
+  <path d="M32 32 V20 M32 32 L40 37" stroke="#f5f0e6" stroke-width="4" stroke-linecap="round"/>
   <!-- Green punch dot: a clocked-in day -->
-  <circle cx="32" cy="53.5" r="2.5" fill="#5ec98a"/>
+  <circle cx="32" cy="32" r="3.5" fill="#5ec98a"/>
 </svg>

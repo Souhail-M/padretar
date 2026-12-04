@@ -1,4 +1,4 @@
-# Où en est Padretar
+# Où en est Tempo
 
 Relevé au 21 octobre 2026, sur `main` (32 commits, du 9 août au 25 septembre).
 `npm run typecheck` passe, `npm test` passe (68 tests, 3 fichiers),

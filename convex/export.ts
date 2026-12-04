@@ -52,7 +52,7 @@ function fillRow(sheet: ExcelJS.Worksheet, row: number, argb: string) {
 
 function buildWorkbook(payload: ExportPayload): ExcelJS.Workbook {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Padretar";
+  workbook.creator = "Tempo";
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet("Pointages", {

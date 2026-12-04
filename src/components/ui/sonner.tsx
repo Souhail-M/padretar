@@ -1,6 +1,6 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-// Padretar is dark-only, so the theme is hardcoded and next-themes is not used.
+// Tempo is dark-only, so the theme is hardcoded and next-themes is not used.
 const Toaster = ({ ...props }: ToasterProps) => (
   <Sonner
     theme="dark"

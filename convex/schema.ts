@@ -28,7 +28,7 @@ export default defineSchema({
     phone: v.optional(v.string()),
     phoneVerificationTime: v.optional(v.number()),
     isAnonymous: v.optional(v.boolean()),
-    // Padretar fields:
+    // Tempo fields:
     nom: v.optional(v.string()),
     poste: v.optional(v.string()),
     role: storedRoleEnum,

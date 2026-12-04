@@ -1,4 +1,4 @@
-# Padretar
+# Tempo
 
 Pointage pour la boutique **Dar as Saada**.
 
@@ -226,8 +226,8 @@ que Coolify se configure.
 ```bash
 docker compose up -d          # tire l'image publiée
 # ou en construisant localement :
-docker build --build-arg VITE_CONVEX_URL=https://hardy-dragon-575.eu-west-1.convex.cloud -t padretar .
-docker run -d -p 8080:80 padretar
+docker build --build-arg VITE_CONVEX_URL=https://hardy-dragon-575.eu-west-1.convex.cloud -t tempo .
+docker run -d -p 8080:80 tempo
 ```
 
 > ⚠️ **HTTPS obligatoire pour le scan.** `getUserMedia` n'existe que dans un
@@ -237,9 +237,8 @@ docker run -d -p 8080:80 padretar
 > maintenant explicitement et bascule sur la saisie du code. Coolify fournit
 > le TLS : une fois déployé derrière son domaine, la caméra s'ouvre.
 
-> ⚠️ `SITE_URL` en production vaut `https://padretar.local`, un
-> **placeholder**. Une fois le vrai domaine connu :
-> `npx convex env set --prod SITE_URL https://votre-domaine`
+> ⚠️ `SITE_URL` doit valoir le domaine réel de la boutique. Si le domaine
+> change : `npx convex env set --prod SITE_URL https://votre-domaine`
 
 ## Structure
 

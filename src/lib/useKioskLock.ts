@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
+// Pre-rename names, kept on purpose: changing the key would unlock every
+// kiosk screen already locked in the shop at the next deploy.
 const KEY = "padretar_kiosk_locked";
 const EVENT = "padretar:kiosk-lock";
 

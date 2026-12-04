@@ -1,6 +1,6 @@
 # Mise en service d'une nouvelle boutique
 
-Padretar est vendu **une boutique par déploiement Convex** (voir
+Tempo est vendu **une boutique par déploiement Convex** (voir
 `docs/adr/0001-un-deploiement-convex-par-boutique.md`). Ce document est la
 procédure : il part d'une boutique qui a signé et va jusqu'à la boutique qui
 pointe. Le README résume le produit ; ce document fait la mise en service.

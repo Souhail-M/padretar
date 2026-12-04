@@ -1,4 +1,4 @@
-# Sprint 4 — Rendre Padretar livrable à une boutique
+# Sprint 4 — Rendre Tempo livrable à une boutique
 
 Plan du 21 octobre 2026, sur l'état de `main` au commit `f612719`.
 

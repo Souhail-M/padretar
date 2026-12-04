@@ -152,7 +152,7 @@ export function PunchDialog({
       // Surface the real reason: "camera unavailable" alone is impossible to
       // act on, and hides a denied permission behind the same words as a
       // missing device.
-      console.error("[padretar] camera start failed:", error);
+      console.error("[tempo] camera start failed:", error);
       setCameraError(cameraMessage(error));
     });
 
