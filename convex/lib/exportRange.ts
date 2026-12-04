@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 /**
  * The export's period vocabulary, shared by the three places that touch it:
  * the picker query (convex/badges.ts exportPeriods), the data query
@@ -301,7 +302,7 @@ export function resolveSelection(
   // same ceiling. A client that lies about its selection is refused here with
   // the same words.
   const summary = summarizeSelection(chosen, cap);
-  if (summary.blocked) throw new Error(summary.blocked);
+  if (summary.blocked) throw new ConvexError(summary.blocked);
 
   const days = new Set<string>();
   for (const span of chosen) {

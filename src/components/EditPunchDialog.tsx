@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { longDate, todayKey } from "@/lib/format";
+import { errorMessage } from "@/lib/utils";
 
 export type EditPunchTarget =
   | { mode: "edit"; badgeId: Id<"badges">; date: string; time: string; type: "in" | "out" }
@@ -84,7 +85,7 @@ export function EditPunchDialog({
       toast.success("Pointage enregistré");
       onOpenChange(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Enregistrement impossible");
+      toast.error(errorMessage(error, "Enregistrement impossible"));
     } finally {
       setBusy(false);
     }
@@ -98,7 +99,7 @@ export function EditPunchDialog({
       toast.success("Pointage supprimé");
       onOpenChange(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Suppression impossible");
+      toast.error(errorMessage(error, "Suppression impossible"));
     } finally {
       setBusy(false);
     }

@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -99,7 +99,7 @@ export const punch = mutation({
     const kiosk = await ctx.db.query("kiosk").unique();
     const given = code.trim().toUpperCase();
     if (!kiosk || kiosk.code !== given || kiosk.expiresAt < now) {
-      throw new Error("Code invalide ou expiré");
+      throw new ConvexError("Code invalide ou expiré");
     }
 
     const last = await lastPunch(ctx, user._id);
@@ -581,7 +581,7 @@ export const exportData = internalQuery({
   handler: async (ctx, { userId, period, spans }): Promise<ExportPayload> => {
     const admin = await requireAdmin(ctx);
     if (!planLimits().csvExport) {
-      throw new Error("L'export n'est pas inclus dans ce forfait.");
+      throw new ConvexError("L'export n'est pas inclus dans ce forfait.");
     }
 
     const { days: wanted, label } = resolveSelection(

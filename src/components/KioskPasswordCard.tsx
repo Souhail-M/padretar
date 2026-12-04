@@ -6,6 +6,7 @@ import { api } from "../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { errorMessage } from "@/lib/utils";
 
 /**
  * Where the responsable sets the password that frees the kiosk screen.
@@ -37,7 +38,7 @@ export function KioskPasswordCard() {
       setPassword("");
       toast.success("Mot de passe de sortie enregistré");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Enregistrement impossible");
+      toast.error(errorMessage(error, "Enregistrement impossible"));
     } finally {
       setBusy(false);
     }
@@ -50,7 +51,7 @@ export function KioskPasswordCard() {
       setPassword("");
       toast.success("Mot de passe dédié supprimé");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Suppression impossible");
+      toast.error(errorMessage(error, "Suppression impossible"));
     } finally {
       setBusy(false);
     }

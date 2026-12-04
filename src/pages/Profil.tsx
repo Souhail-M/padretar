@@ -8,6 +8,7 @@ import { PeriodTotals } from "@/components/PeriodTotals";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { errorMessage } from "@/lib/utils";
 
 /** Change one's own password: the follow-up to a reset read out loud by the
  *  responsable. Other sessions are closed, this one stays. */
@@ -26,7 +27,7 @@ function ChangePassword() {
       setNext("");
       toast.success("Mot de passe changé. Vos autres appareils sont déconnectés.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Changement impossible");
+      toast.error(errorMessage(error, "Changement impossible"));
     } finally {
       setBusy(false);
     }

@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import type { QueryCtx, MutationCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -14,13 +15,13 @@ export async function requireActive(
   ctx: QueryCtx | MutationCtx,
 ): Promise<Doc<"users">> {
   const userId = await getAuthUserId(ctx);
-  if (!userId) throw new Error("Non authentifié");
+  if (!userId) throw new ConvexError("Non authentifié");
 
   const user = await ctx.db.get(userId);
-  if (!user) throw new Error("Utilisateur introuvable");
+  if (!user) throw new ConvexError("Utilisateur introuvable");
 
-  if (user.status === "pending") throw new Error("Compte en attente de validation");
-  if (user.status === "disabled") throw new Error("Compte désactivé");
+  if (user.status === "pending") throw new ConvexError("Compte en attente de validation");
+  if (user.status === "disabled") throw new ConvexError("Compte désactivé");
 
   return user;
 }
@@ -31,7 +32,7 @@ export async function requireAdmin(
 ): Promise<Doc<"users">> {
   const user = await requireActive(ctx);
   if (user.role !== "admin" && user.role !== "superadmin") {
-    throw new Error("Réservé aux administrateurs");
+    throw new ConvexError("Réservé aux administrateurs");
   }
   return user;
 }
@@ -54,7 +55,7 @@ export async function requireTarget(
 ): Promise<Doc<"users">> {
   const target = await ctx.db.get(userId);
   if (!target || (isHidden(target) && caller.role !== "superadmin")) {
-    throw new Error("Utilisateur introuvable");
+    throw new ConvexError("Utilisateur introuvable");
   }
   return target;
 }

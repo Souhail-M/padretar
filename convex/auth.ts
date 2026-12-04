@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import { convexAuth, getAuthUserId } from "@convex-dev/auth/server";
 import { Password } from "@convex-dev/auth/providers/Password";
 import { query } from "./_generated/server";
@@ -27,14 +28,14 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
     Password<DataModel>({
       profile(params) {
         const email = (params.email as string | undefined)?.trim().toLowerCase();
-        if (!email) throw new Error("Email requis");
+        if (!email) throw new ConvexError("Email requis");
 
         // profile() also runs on signIn/reset, where only the email is sent —
         // so the name is required at sign-up only.
         const prenom = (params.prenom as string | undefined)?.trim() ?? "";
         const nom = (params.nom as string | undefined)?.trim() ?? "";
         if (params.flow === "signUp" && (!prenom || !nom)) {
-          throw new Error("Nom et prénom requis");
+          throw new ConvexError("Nom et prénom requis");
         }
 
         return {
@@ -62,7 +63,7 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
     async beforeSessionCreation(ctx, { userId }) {
       const user = await ctx.db.get(userId);
       if (user && user.status === "disabled") {
-        throw new Error("Compte désactivé");
+        throw new ConvexError("Compte désactivé");
       }
     },
 

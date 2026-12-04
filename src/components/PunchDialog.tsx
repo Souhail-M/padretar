@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "convex/react";
 import QrScanner from "qr-scanner";
@@ -98,7 +99,7 @@ export function PunchDialog({
       // Deliberately not releasing the latch here.
     } catch (error) {
       toast.error(
-        error instanceof Error && error.message.includes("Code invalide")
+        errorMessage(error, "").includes("Code invalide")
           ? "Code invalide ou expiré. Regardez à nouveau l'écran."
           : "Pointage impossible.",
       );

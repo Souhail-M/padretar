@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { requireActive, requireAdmin } from "./lib/auth";
@@ -40,7 +40,7 @@ function newSalt(): string {
 
 function check(password: string) {
   if (password.trim().length < MIN_LENGTH) {
-    throw new Error(`Mot de passe trop court (${MIN_LENGTH} caractères minimum)`);
+    throw new ConvexError(`Mot de passe trop court (${MIN_LENGTH} caractères minimum)`);
   }
 }
 

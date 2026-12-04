@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import {
   getAuthSessionId,
   invalidateSessions,
@@ -27,7 +27,7 @@ import { requireActive, requireAdmin, requireTarget } from "./lib/auth";
 /** The rule the Password provider applies on sign-up; a reset must not be a way around it. */
 function checkPassword(password: string) {
   if (password.trim().length < 8) {
-    throw new Error("Mot de passe trop court (8 caractères minimum)");
+    throw new ConvexError("Mot de passe trop court (8 caractères minimum)");
   }
 }
 
@@ -45,7 +45,7 @@ export const emailOf = internalQuery({
   handler: async (ctx, { userId }) => {
     const admin = await requireAdmin(ctx);
     const user = await requireTarget(ctx, admin, userId);
-    if (!user.email) throw new Error("Employé introuvable");
+    if (!user.email) throw new ConvexError("Employé introuvable");
     return user.email;
   },
 });
@@ -78,7 +78,7 @@ export const myAccount = internalQuery({
   returns: v.object({ userId: v.id("users"), email: v.string() }),
   handler: async (ctx) => {
     const user = await requireActive(ctx);
-    if (!user.email) throw new Error("Utilisateur introuvable");
+    if (!user.email) throw new ConvexError("Utilisateur introuvable");
     return { userId: user._id, email: user.email };
   },
 });
@@ -105,7 +105,7 @@ export const changeMine = action({
       });
     } catch (error) {
       // Convex Auth's own rate limit on failed checks applies here too.
-      throw new Error(
+      throw new ConvexError(
         String(error).includes("TooManyFailedAttempts")
           ? "Trop d'essais. Réessayez dans une heure."
           : "Mot de passe actuel incorrect",

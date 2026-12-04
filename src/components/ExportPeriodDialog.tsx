@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { downloadBase64 } from "@/lib/download";
 import { todayKey } from "@/lib/format";
+import { errorMessage } from "@/lib/utils";
 
 /** A picker selection kept per scale, so switching tabs doesn't quietly drop
  *  the weeks already ticked — checking two weeks and August is a real request. */
@@ -133,7 +134,7 @@ export function ExportPeriodDialog({
       downloadBase64(filename, base64);
       onOpenChange(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Export impossible");
+      toast.error(errorMessage(error, "Export impossible"));
     } finally {
       setBusy(false);
     }

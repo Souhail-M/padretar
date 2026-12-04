@@ -1,4 +1,5 @@
 import { convexTest } from "convex-test";
+import { ConvexError } from "convex/values";
 import { describe, expect, test } from "vitest";
 
 import schema from "./schema";
@@ -894,5 +895,18 @@ describe("missing exits queue", () => {
     await expect(employee.query(api.badges.missingExits, {})).rejects.toThrow(
       /administrateurs/,
     );
+  });
+});
+
+describe("refusals reach the user in production", () => {
+  // Convex prod redacts a plain Error to "Server Error"; only a ConvexError
+  // carries its text to the client (src/lib/utils.ts errorMessage).
+  test("a wrong kiosk code is a ConvexError with readable data", async () => {
+    const { as } = await shopWith();
+    const error = await as
+      .mutation(api.badges.punch, { code: "ZZZZZZ" })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ConvexError);
+    expect((error as ConvexError<string>).data).toMatch(/Code invalide/);
   });
 });

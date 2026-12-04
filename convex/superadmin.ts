@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 
 /**
@@ -24,7 +24,7 @@ export const resetKeeping = internalMutation({
       .withIndex("by_email", (q) => q.eq("email", email))
       .unique();
     // Refuse rather than wipe everyone: a typo here would lock you out too.
-    if (!keep) throw new Error(`Aucun compte pour ${email}`);
+    if (!keep) throw new ConvexError(`Aucun compte pour ${email}`);
 
     await ctx.db.patch(keep._id, { role: "superadmin", status: "active" });
 

@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import { roleEnum } from "./schema";
@@ -17,7 +17,7 @@ async function assertRoomForOneMore(ctx: MutationCtx) {
       .collect()
   ).filter((u) => !isHidden(u)).length;
   if (activeCount >= maxEmployees) {
-    throw new Error(`Limite de ${maxEmployees} employés atteinte pour ce forfait.`);
+    throw new ConvexError(`Limite de ${maxEmployees} employés atteinte pour ce forfait.`);
   }
 }
 
@@ -94,7 +94,7 @@ export const setStatus = mutation({
     const admin = await requireAdmin(ctx);
     await requireTarget(ctx, admin, userId);
     if (admin._id === userId && status === "disabled") {
-      throw new Error("Vous ne pouvez pas désactiver votre propre compte");
+      throw new ConvexError("Vous ne pouvez pas désactiver votre propre compte");
     }
     if (status === "active") await assertRoomForOneMore(ctx);
     await ctx.db.patch(userId, { status });
@@ -123,7 +123,7 @@ export const remove = mutation({
     const admin = await requireAdmin(ctx);
     await requireTarget(ctx, admin, userId);
     if (admin._id === userId) {
-      throw new Error("Vous ne pouvez pas supprimer votre propre compte");
+      throw new ConvexError("Vous ne pouvez pas supprimer votre propre compte");
     }
 
     const target = await ctx.db.get(userId);
@@ -136,7 +136,7 @@ export const remove = mutation({
           !isHidden(u),
       );
       if (fellowAdmins.length === 0) {
-        throw new Error(
+        throw new ConvexError(
           "Impossible : c'est le dernier compte administrateur — " +
             "nommez-en un autre d'abord",
         );
@@ -148,7 +148,7 @@ export const remove = mutation({
       .withIndex("by_user_at", (q) => q.eq("userId", userId))
       .first();
     if (punch) {
-      throw new Error(
+      throw new ConvexError(
         "Ce compte a des pointages : désactivez-le plutôt que de le " +
           "supprimer, son relevé doit être conservé",
       );
@@ -204,10 +204,10 @@ export const update = mutation({
     const target = await requireTarget(ctx, admin, userId);
     // The superadmin's role is set from the CLI only (convex/superadmin.ts).
     if (isHidden(target) && fields.role) {
-      throw new Error("Rôle non modifiable");
+      throw new ConvexError("Rôle non modifiable");
     }
     if (admin._id === userId && fields.role === "employee") {
-      throw new Error("Vous ne pouvez pas retirer votre propre rôle admin");
+      throw new ConvexError("Vous ne pouvez pas retirer votre propre rôle admin");
     }
     await ctx.db.patch(userId, fields);
     return null;

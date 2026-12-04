@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/select";
 import { PeriodTotals } from "@/components/PeriodTotals";
 import { formatMinutes, monthLabel, todayKey } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, errorMessage } from "@/lib/utils";
 
 export function EmployeeDetail() {
   const { id } = useParams();
@@ -90,7 +90,7 @@ export function EmployeeDetail() {
       setDraft(null);
       toast.success("Fiche enregistrée");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Enregistrement impossible");
+      toast.error(errorMessage(error, "Enregistrement impossible"));
     }
   }
 
@@ -103,7 +103,7 @@ export function EmployeeDetail() {
       navigate("/admin/employes");
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Suppression impossible",
+        errorMessage(error, "Suppression impossible"),
       );
     } finally {
       setDeleting(false);
@@ -118,7 +118,7 @@ export function EmployeeDetail() {
       toast.success("Mot de passe changé. L'employé est déconnecté partout.");
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Réinitialisation impossible",
+        errorMessage(error, "Réinitialisation impossible"),
       );
     } finally {
       setResetting(false);
@@ -168,7 +168,7 @@ export function EmployeeDetail() {
                 onValueChange={(role) =>
                   void update({ userId, role: role as "employee" | "admin" })
                     .then(() => toast.success("Rôle modifié"))
-                    .catch((error: Error) => toast.error(error.message))
+                    .catch((error) => toast.error(errorMessage(error, "Modification impossible")))
                 }
               >
                 <SelectTrigger id="role">

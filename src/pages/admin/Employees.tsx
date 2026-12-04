@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/utils";
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { Link } from "react-router-dom";
@@ -40,7 +41,7 @@ export function Employees() {
       await action;
       toast.success(done);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Action impossible");
+      toast.error(errorMessage(error, "Action impossible"));
     }
   }
 
@@ -53,7 +54,7 @@ export function Employees() {
       setConfirm(null);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Suppression impossible",
+        errorMessage(error, "Suppression impossible"),
       );
     } finally {
       setDeleting(false);
