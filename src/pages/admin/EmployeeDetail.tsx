@@ -366,9 +366,13 @@ export function EmployeeDetail() {
         </h2>
         {timesheet === undefined ? null : timesheet.days.length > 0 ? (
           <p className="text-sm text-muted-foreground">
-            Ce compte a un relevé de pointages : il ne peut pas être
-            supprimé. Pour retirer son accès, désactivez-le depuis la liste
-            des employés — son relevé sera conservé.
+            Ce compte a un relevé de pointages : il ne peut pas être supprimé,
+            le relevé reste une preuve pour la paie.{" "}
+            {employee.status === "disabled"
+              ? "Il est déjà désactivé : c'est son état final, il n'a plus aucun accès."
+              : "Pour retirer son accès, désactivez-le depuis la liste des employés."}{" "}
+            S'il s'agit d'un compte de test, supprimez d'abord ses pointages
+            (crayon ci-dessus) : la suppression du compte apparaîtra ensuite.
           </p>
         ) : (
           <div className="space-y-3 rounded-xl border bg-card p-4">

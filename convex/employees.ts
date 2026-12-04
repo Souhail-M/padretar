@@ -149,8 +149,11 @@ export const remove = mutation({
       .first();
     if (punch) {
       throw new ConvexError(
-        "Ce compte a des pointages : désactivez-le plutôt que de le " +
-          "supprimer, son relevé doit être conservé",
+        target?.status === "disabled"
+          ? "Ce compte a des pointages : son relevé est conservé, il reste " +
+              "désactivé. Compte de test ? Supprimez d'abord ses pointages."
+          : "Ce compte a des pointages : désactivez-le plutôt que de le " +
+              "supprimer, son relevé doit être conservé",
       );
     }
 
