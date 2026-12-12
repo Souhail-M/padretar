@@ -581,14 +581,14 @@ describe("choosing which periods to export", () => {
     expect(periods.weeks).toEqual([
       {
         key: "2026-08-10",
-        label: "Semaine du 10 août 2026",
+        label: "Semaine 33 · du 10 août 2026",
         from: "2026-08-10",
         to: "2026-08-16",
         days: 1,
       },
       {
         key: "2026-08-03",
-        label: "Semaine du 3 août 2026",
+        label: "Semaine 32 · du 3 août 2026",
         from: "2026-08-03",
         to: "2026-08-09",
         days: 1,

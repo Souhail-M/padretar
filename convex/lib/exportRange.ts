@@ -22,6 +22,7 @@ import {
   shortDay,
   spanDays,
   spanLength,
+  weekNumber,
   weekTitle,
 } from "./day";
 
@@ -115,7 +116,7 @@ export function periodBounds(scale: ExportScale, key: string): ExportSpan {
 
 /** The period's own name, capitalised for a dialog row or a file header. */
 export function periodTitle(scale: ExportScale, key: string): string {
-  if (scale === "week") return `Semaine du ${weekTitle(key)}`;
+  if (scale === "week") return `Semaine ${weekNumber(key)} · du ${weekTitle(key)}`;
   if (scale === "month") return monthTitle(key);
   return key;
 }

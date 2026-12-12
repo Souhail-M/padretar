@@ -90,7 +90,7 @@ describe("what a selection would export", () => {
 describe("what the picker hands the server", () => {
   const week = {
     key: "2026-08-03",
-    label: "Semaine du 3 août 2026",
+    label: "Semaine 32 · du 3 août 2026",
     from: "2026-08-03",
     to: "2026-08-09",
     days: 5,

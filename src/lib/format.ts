@@ -1,3 +1,5 @@
+import { weekNumber } from "../../convex/lib/day";
+
 // Client-side formatting. Durations and day keys are produced by the backend
 // (convex/lib/day.ts) — these are the display counterparts.
 
@@ -18,14 +20,14 @@ export function longDate(date: string): string {
   }).format(new Date(`${date}T12:00:00Z`));
 }
 
-/** A Monday "2026-08-03" -> "semaine du 3 août" */
+/** A Monday "2026-08-03" -> "semaine 32 · du 3 août" */
 export function weekLabel(monday: string): string {
   const day = new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
   }).format(new Date(`${monday}T12:00:00Z`));
-  return `semaine du ${day}`;
+  return `semaine ${weekNumber(monday)} · du ${day}`;
 }
 
 /** "2026-08" -> "août 2026" */

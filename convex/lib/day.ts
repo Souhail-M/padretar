@@ -109,6 +109,14 @@ export function weekTitle(monday: string): string {
   }).format(new Date(`${monday}T12:00:00Z`));
 }
 
+/** A Monday "2026-08-03" -> its ISO week number in the year (32). */
+export function weekNumber(monday: string): number {
+  const thursday = new Date(`${monday}T12:00:00Z`);
+  thursday.setUTCDate(thursday.getUTCDate() + 3);
+  const jan1 = Date.UTC(thursday.getUTCFullYear(), 0, 1, 12);
+  return Math.floor((thursday.getTime() - jan1) / 604_800_000) + 1;
+}
+
 /** "2026-08" -> "Août 2026" */
 export function monthTitle(month: string): string {
   return new Intl.DateTimeFormat("fr-FR", {

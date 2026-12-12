@@ -12,6 +12,7 @@ import {
   monthsAgo,
   parisToUtc,
   timeLabel,
+  weekNumber,
   weekTitle,
 } from "./lib/day";
 import { exportArgs } from "./lib/exportArgs";
@@ -621,7 +622,7 @@ export const exportData = internalQuery({
           key: weekKey,
           // Readable, not the raw key: a file spanning a dozen weeks has to be
           // skimmable without decoding "2026-08-10" as a date first.
-          label: `Semaine du ${weekTitle(weekKey)}`,
+          label: `Semaine ${weekNumber(weekKey)} · du ${weekTitle(weekKey)}`,
           shifts: [],
           minutes: 0,
         };
