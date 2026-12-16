@@ -87,7 +87,7 @@ describe("punch", () => {
     expect(await as.mutation(api.badges.punch, { code })).toBe("in");
     expect(await as.mutation(api.badges.punch, { code })).toBe("in");
 
-    const { days } = await as.query(api.badges.mine, {});
+    const days = await as.query(api.badges.mine, {});
     expect(days[0].punches).toHaveLength(1);
     expect(days[0].incomplete).toBe(true); // still inside, no exit invented
   });
@@ -101,7 +101,7 @@ describe("punch", () => {
     ]);
     expect(results).toEqual(["in", "in"]);
 
-    const { days } = await as.query(api.badges.mine, {});
+    const days = await as.query(api.badges.mine, {});
     expect(days[0].punches).toHaveLength(1);
   });
 
@@ -126,7 +126,7 @@ describe("punch", () => {
 
     expect(await as.mutation(api.badges.punch, { code })).toBe("in");
 
-    const { days } = await as.query(api.badges.mine, {});
+    const days = await as.query(api.badges.mine, {});
     expect(days.find((d) => d.incomplete)).toBeTruthy();
   });
 });
@@ -247,9 +247,17 @@ describe("weekly and monthly totals", () => {
       { at: "2026-08-06T09:00:00+02:00", type: "in" }, // never clocked out
     ]);
 
-    expect(await employee.query(api.badges.mine, {})).toEqual(
+    expect(await employee.query(api.badges.myTimesheet, {})).toEqual(
       await admin.query(api.badges.forEmployee, { userId }),
     );
+  });
+
+  test("mine keeps its bare-array shape for fronts cached before the totals", async () => {
+    // An installed PWA can run an old bundle for days; it calls days.slice().
+    const { employee } = await shopWithHistory([
+      { at: "2026-08-03T09:00:00+02:00", type: "in" },
+    ]);
+    expect(Array.isArray(await employee.query(api.badges.mine, {}))).toBe(true);
   });
 
   test("an employee cannot read another employee's timesheet", async () => {

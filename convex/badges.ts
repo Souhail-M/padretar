@@ -279,11 +279,26 @@ async function timesheetOf(ctx: QueryCtx, userId: Id<"users">) {
 }
 
 /** The signed-in employee's own timesheet — to check their pay. */
-export const mine = query({
+export const myTimesheet = query({
   args: {},
   handler: async (ctx) => {
     const user = await requireActive(ctx);
     return await timesheetOf(ctx, user._id);
+  },
+});
+
+/**
+ * The same days as myTimesheet, as a bare array — the shape fronts built
+ * before 2026-12-03 expect. Kept because an installed PWA can run a cached
+ * old bundle for days after a deploy; changing this shape crashed them
+ * ("days?.slice is not a function"). Never change a query's return shape:
+ * add a new query instead.
+ */
+export const mine = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireActive(ctx);
+    return (await timesheetOf(ctx, user._id)).days;
   },
 });
 

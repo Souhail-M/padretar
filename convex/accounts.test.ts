@@ -323,7 +323,7 @@ describe("admin validation", () => {
 
     // And re-enabling gives the access back.
     await admin.mutation(api.employees.setStatus, { userId, status: "active" });
-    expect((await employee.query(api.badges.mine, {})).days).toHaveLength(1);
+    expect(await employee.query(api.badges.mine, {})).toHaveLength(1);
   });
 
   test("MAX_EMPLOYEES refuses to approve past the plan's cap", async () => {

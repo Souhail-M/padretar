@@ -75,7 +75,7 @@ function ChangePassword() {
 
 export function Profil() {
   const me = useQuery(api.auth.me);
-  const timesheet = useQuery(api.badges.mine);
+  const timesheet = useQuery(api.badges.myTimesheet);
 
   return (
     <div className="space-y-6 sm:space-y-8">
