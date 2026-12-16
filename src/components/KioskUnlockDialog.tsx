@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 
 import { api } from "../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -123,9 +123,8 @@ export function KioskUnlockDialog({
                 ? `Mot de passe ${me?.email ? `de ${me.email}` : ""}`
                 : "Mot de passe de sortie"}
             </Label>
-            <Input
+            <PasswordInput
               id="kiosk-password"
-              type="password"
               autoComplete={askingForAccount ? "current-password" : "off"}
               value={password}
               onChange={(event) => setPassword(event.target.value)}

@@ -6,7 +6,7 @@ import { api } from "../../convex/_generated/api";
 import { DayList } from "@/components/DayList";
 import { PeriodTotals } from "@/components/PeriodTotals";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/utils";
 
@@ -41,9 +41,8 @@ function ChangePassword() {
       <form onSubmit={(e) => void submit(e)} className="grid gap-3 sm:grid-cols-2 sm:items-end">
         <div className="space-y-2">
           <Label htmlFor="current-password">Mot de passe actuel</Label>
-          <Input
+          <PasswordInput
             id="current-password"
-            type="password"
             autoComplete="current-password"
             value={current}
             onChange={(e) => setCurrent(e.target.value)}
@@ -51,9 +50,8 @@ function ChangePassword() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="next-password">Nouveau mot de passe</Label>
-          <Input
+          <PasswordInput
             id="next-password"
-            type="password"
             autoComplete="new-password"
             placeholder="8 caractères minimum"
             value={next}
